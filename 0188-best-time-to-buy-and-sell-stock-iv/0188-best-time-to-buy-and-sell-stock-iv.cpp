@@ -1,26 +1,22 @@
 class Solution {
 public:
-    int maxProfit(int k, vector<int>& p){
-        int n=p.size();
-        vector<vector<vector<int>>> dp(n,vector<vector<int>>(2,vector<int>(k+1,-1e7)));
-        dp[0][0][0] = 0;
-        dp[0][1][0]=-p[0];
+    int maxProfit(int k, vector<int>& prices) {
+        int n=prices.size();
+        vector<vector<vector<int>>> dp(n,vector<vector<int>>(k+1,vector<int>(2,-1e9)));
+        dp[0][0][1]=-prices[0];
+        dp[0][0][0]=0;
         for(int i=1;i<n;i++){
-            for(int t=0;t<=k;t++){
-                if(t==0){
-                    dp[i][0][0]=dp[i-1][0][0];
-                    dp[i][1][0]=max(dp[i-1][1][0],dp[i-1][0][0]-p[i]);
-                }
-                else{
-                    dp[i][0][t]=max(dp[i-1][0][t],dp[i-1][1][t-1]+p[i]);
-                    dp[i][1][t]=max(dp[i-1][1][t],dp[i-1][0][t]-p[i]);
-                }
+            for(int tr=0;tr<=k;tr++){
+                int x=0;
+                if(tr>0){x=dp[i-1][tr-1][1]+prices[i];}
+                dp[i][tr][0]=max(dp[i-1][tr][0],x);
+                dp[i][tr][1]=max(dp[i-1][tr][1],dp[i-1][tr][0]-prices[i]);
             }
         }
-        int ans=0;
+        int mx=0;
         for(int i=0;i<=k;i++){
-            ans=max(ans,dp[n-1][0][i]);
+            mx=max(mx,dp[n-1][i][0]);
         }
-        return ans;
+        return mx;
     }
 };
